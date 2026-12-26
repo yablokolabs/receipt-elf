@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receipt Elf</title>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;background:#0f1d14;color:#f4efe1}
+ h1{color:#e8c547;margin-bottom:.2rem} .sub{opacity:.75;margin-top:0}
+ .card{background:#173323;border:2px dashed #c0392b;border-radius:14px;padding:1rem;margin:1rem 0}
+ button{background:#c0392b;color:#fff;border:0;border-radius:10px;padding:.6rem 1rem;font-size:1rem;cursor:pointer}
+ input[type=text]{width:70%;padding:.6rem;border-radius:10px;border:0;font-size:1rem}
+ table{width:100%;border-collapse:collapse} td,th{padding:.35rem;border-bottom:1px solid #2c4a36;text-align:left}
+ .ans{font-size:1.1rem;margin-top:.6rem}
+</style></head><body>
+<h1>🧝 Receipt Elf</h1>
+<p class="sub">Drop a receipt in your Box <b>Receipts</b> folder, or upload one here. Then ask me anything, out loud.</p>
+<div class="card">
+ <input type="file" id="file" accept="image/*"> <button onclick="upload()">Upload to Box</button>
+ <button onclick="syncNow()">Check Box now</button> <span id="st"></span>
+</div>
+<div class="card">
+ <input type="text" id="q" placeholder="What did I spend on food this week?"> <button onclick="ask()">Ask</button>
+ <button id="mic" onclick="talk()">🎙️ Hold to talk</button>
+ <div class="ans" id="ans"></div><audio id="audio"></audio>
+</div>
+<div class="card"><table><thead><tr><th>Date</th><th>Merchant</th><th>Category</th><th>Total</th></tr></thead><tbody id="rows"></tbody></table></div>
+<script>
+const $=id=>document.getElementById(id);
+async function load(){const r=await (await fetch('/api/receipts')).json();
+ $('rows').innerHTML=r.receipts.map(x=>`<tr><td>${x.date||''}</td><td>${x.merchant||''}</td><td>${x.category||''}${x.business_likely?' 💼':''}</td><td>${x.total} ${x.currency||''}</td></tr>`).join('');
+ $('st').textContent=r.status.last_error?('⚠️ '+r.status.last_error):''}
+async function syncNow(){$('st').textContent='Checking Box…';const r=await (await fetch('/api/sync',{method:'POST'})).json();$('st').textContent=r.error?('⚠️ '+r.error):`Read ${r.added.length} new receipt(s)`;load()}
+async function upload(){const f=$('file').files[0];if(!f)return;$('st').textContent='Uploading…';
+ const r=await (await fetch('/api/upload',{method:'POST',headers:{'X-File-Name':f.name},body:f})).json();$('st').textContent=r.error?('⚠️ '+r.error):'Saved to Box and read';load()}
+function play(r){$('ans').textContent=r.error?('⚠️ '+r.error):(r.question?`“${r.question}” → `:'')+r.answer;if(r.audio_mp3_b64){$('audio').src='data:audio/mpeg;base64,'+r.audio_mp3_b64;$('audio').play()}}
+async function ask(){$('ans').textContent='Thinking…';play(await (await fetch('/api/ask',{method:'POST',body:JSON.stringify({question:$('q').value})})).json())}
+let rec,chunks=[];async function talk(){if(rec&&rec.state==='recording'){rec.stop();return}
+ const s=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(s);chunks=[];
+ rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=async()=>{$('mic').textContent='🎙️ Hold to talk';$('ans').textContent='Listening…';
+  const b=new Blob(chunks,{type:rec.mimeType});play(await (await fetch('/api/voice',{method:'POST',headers:{'Content-Type':rec.mimeType},body:b})).json())};
+ rec.start();$('mic').textContent='⏹️ Stop'}
+load();setInterval(load,15000);
+</script></body></html>
