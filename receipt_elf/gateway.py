@@ -39,5 +39,5 @@ def call(provider, path, *, method="GET", body=None, headers=None, raw=False, ti
             payload = r.read()
             return payload if raw else (json.loads(payload) if payload else {})
     except urllib.error.HTTPError as e:
-        detail = e.read()[:500].decode(errors="replace")
+        detail = e.read()[:1500].decode(errors="replace")
         raise RuntimeError(f"{provider} {method} {path} -> HTTP {e.code}: {detail}") from None

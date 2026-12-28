@@ -55,10 +55,14 @@ class Handler(BaseHTTPRequestHandler):
                 name, content = os.path.basename(name), self._body()
                 try:
                     fid = agent.box_upload(name, content)
-                    return self._send(200, {"box_file_id": fid, "added": agent.sync()})
                 except Exception as e:  # Box down: still read the receipt
                     rec = agent.ingest(name, content, f"local-{int(time.time()*1000)}")
                     return self._send(200, {"added": [rec], "box_error": str(e)[:200]})
+                return self._send(200, {"box_file_id": fid, "added": agent.sync()})
+            if self.path == "/api/summary":
+                rep = agent.summary(json.loads(self._body() or b"{}").get("month"))
+                rep["audio_mp3_b64"] = base64.b64encode(agent.speak(rep["recap"])).decode()
+                return self._send(200, rep)
             if self.path in ("/api/ask", "/api/voice"):
                 if self.path == "/api/voice":
                     question = agent.hear(self._body(), self.headers.get("Content-Type") or "audio/webm")

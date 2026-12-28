@@ -21,10 +21,12 @@ IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif")
 
 EXTRACT_PROMPT = (
     "You read shop receipts. Extract this receipt as JSON with keys: "
-    "merchant (string), date (YYYY-MM-DD or null), total (number), currency (ISO code), "
+    "merchant (string), date (YYYY-MM-DD or null), total (string), currency (ISO code), "
     "category (one of Food, Travel, Groceries, Shopping, Health, Utilities, Office, Entertainment, Other), "
-    "items (list of {name, amount}), tax (number or 0), payment (string or null), "
-    "business_likely (true if it looks like a work expense). Reply with JSON only."
+    "items (list of {name, amount}), tax (string or \"0\"), payment (string or null), "
+    "business_likely (true if it looks like a work expense). "
+    "Copy every amount (total, tax, each item's amount) as a string exactly as printed, commas included, "
+    "for example \"4,040.00\". Reply with JSON only."
 )
 
 
@@ -79,19 +81,52 @@ def box_images():
     return [e for e in items.get("entries", []) if e["type"] == "file" and e["name"].lower().endswith(IMAGE_EXT)]
 
 
-def box_upload(name: str, content: bytes) -> str:
-    fid = box_folder_id()
+def _multipart(attrs: dict, name: str, content: bytes):
     boundary = uuid.uuid4().hex
     ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
-    attrs = json.dumps({"name": name, "parent": {"id": fid}})
     body = (
-        f"--{boundary}\r\nContent-Disposition: form-data; name=\"attributes\"\r\n\r\n{attrs}\r\n"
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"attributes\"\r\n\r\n{json.dumps(attrs)}\r\n"
         f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\n"
         f"Content-Type: {ctype}\r\n\r\n"
     ).encode() + content + f"\r\n--{boundary}--\r\n".encode()
-    res = call("box", "/upload/files/content", method="POST", body=body,
-               headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    return body, {"Content-Type": f"multipart/form-data; boundary={boundary}"}
+
+
+def box_upload(name: str, content: bytes, parent_id: str = None) -> str:
+    """Upload a file to Box; if a file with that name exists, add a new version instead."""
+    parent_id = parent_id or box_folder_id()
+    body, hdrs = _multipart({"name": name, "parent": {"id": parent_id}}, name, content)
+    try:
+        res = call("box", "/upload/files/content", method="POST", body=body, headers=hdrs)
+    except RuntimeError as e:
+        if "409" not in str(e):
+            raise
+        items = call("box", f"/2.0/folders/{parent_id}/items?fields=name,type&limit=1000").get("entries", [])
+        same = [i["id"] for i in items if i.get("type") == "file" and i.get("name") == name]
+        if not same:
+            raise
+        body, hdrs = _multipart({"name": name}, name, content)
+        res = call("box", f"/upload/files/{same[0]}/content", method="POST", body=body, headers=hdrs)
     return res["entries"][0]["id"]
+
+
+_reports_id = None
+
+
+def box_reports_folder() -> str:
+    """The 'Elf Reports' folder inside the Receipts folder (created on first use)."""
+    global _reports_id
+    if _reports_id:
+        return _reports_id
+    parent = box_folder_id()
+    items = call("box", f"/2.0/folders/{parent}/items?fields=id,name,type&limit=1000")
+    for e in items.get("entries", []):
+        if e["type"] == "folder" and e["name"] == "Elf Reports":
+            _reports_id = e["id"]
+            return _reports_id
+    _reports_id = call("box", "/2.0/folders", method="POST",
+                       body={"name": "Elf Reports", "parent": {"id": parent}})["id"]
+    return _reports_id
 
 
 # ---------- model (Otari, OpenAI-compatible) ----------
@@ -106,6 +141,36 @@ def _json_from(text: str) -> dict:
     return json.loads(m.group(0) if m else text)
 
 
+def _num(v) -> float:
+    """'4,040.00' -> 4040.0. The model copies amounts as printed; we parse them, so commas can't be misread."""
+    if isinstance(v, (int, float)):
+        return float(v)
+    t = re.sub(r"[^0-9.,-]", "", str(v or ""))
+    if re.search(r",\d{1,2}$", t) and "." not in t:   # 12,50 written the European way
+        t = t.replace(",", ".")
+    try:
+        return float(t.replace(",", "")) if t else 0.0
+    except ValueError:
+        return 0.0
+
+
+def _fix_amounts(r: dict) -> dict:
+    """Turn printed amounts into numbers, then guard: a total far below its own items is wrong."""
+    r["total"], r["tax"] = _num(r.get("total")), _num(r.get("tax"))
+    items = [i for i in (r.get("items") or []) if isinstance(i, dict)]
+    for i in items:
+        i["amount"] = _num(i.get("amount"))
+    r["items"] = items
+    try:
+        total, tax = float(r.get("total") or 0), float(r.get("tax") or 0)
+        lines = sum(float(i.get("amount") or 0) for i in items)
+    except (TypeError, ValueError):
+        return r
+    if lines and total < 0.5 * lines:
+        r["total"] = round(lines + tax, 2)
+    return r
+
+
 def extract(image: bytes, name: str) -> dict:
     ctype = mimetypes.guess_type(name)[0] or "image/png"
     url = f"data:{ctype};base64,{base64.b64encode(image).decode()}"
@@ -113,11 +178,25 @@ def extract(image: bytes, name: str) -> dict:
         {"type": "text", "text": EXTRACT_PROMPT},
         {"type": "image_url", "image_url": {"url": url}},
     ]}], model=VISION_MODEL)
-    return _json_from(text)
+    return _fix_amounts(_json_from(text))
 
 
 # ---------- memory (Pinecone, integrated embeddings) ----------
+_index_ok = False
+
+
 def ensure_index():
+    global _index_ok
+    if _index_ok:
+        return
+    try:
+        _create_index()
+        _index_ok = True
+    except RuntimeError as e:
+        print(f"pinecone index check failed: {e}", flush=True)
+
+
+def _create_index():
     names = [i["name"] for i in call("pinecone", "/indexes").get("indexes", [])]
     if PINECONE_INDEX in names:
         return
@@ -138,15 +217,27 @@ def remember(rid: str, r: dict):
     rec = {"_id": rid, "text": text, "merchant": str(r.get("merchant")), "date": str(r.get("date")),
            "total": float(r.get("total") or 0), "currency": str(r.get("currency")),
            "category": str(r.get("category"))}
-    call("pinecone", f"/indexes/{PINECONE_INDEX}/records/namespaces/__default__/upsert", method="POST",
-         body=(json.dumps(rec) + "\n").encode(),
-         headers={**PC_HEADERS, "Content-Type": "application/x-ndjson"})
+    for attempt in range(3):  # memory is a bonus: SQLite stays the source of truth
+        try:
+            call("pinecone", f"/indexes/{PINECONE_INDEX}/records/namespaces/__default__/upsert", method="POST",
+                 body=(json.dumps(rec) + "\n").encode(),
+                 headers={**PC_HEADERS, "Content-Type": "application/x-ndjson"})
+            return True
+        except RuntimeError as e:
+            last = e
+            time.sleep(2 * (attempt + 1))
+    print(f"pinecone upsert failed for {rid}: {last}", flush=True)
+    return False
 
 
 def recall(question: str, k: int = 8):
-    res = call("pinecone", f"/indexes/{PINECONE_INDEX}/records/namespaces/__default__/search", method="POST",
+    try:
+        res = call("pinecone", f"/indexes/{PINECONE_INDEX}/records/namespaces/__default__/search", method="POST",
                headers=PC_HEADERS, body={"query": {"inputs": {"text": question}, "top_k": k},
                                          "fields": ["text"]})
+    except RuntimeError as e:
+        print(f"pinecone search failed: {e}", flush=True)
+        return []
     return [h["fields"].get("text", "") for h in res.get("result", {}).get("hits", [])]
 
 
@@ -186,12 +277,58 @@ def ask(question: str) -> str:
         f"- {r['date']} | {r['merchant']} | {r['category']} | {r['total']} {r['currency']}"
         f"{' | maybe business' if r['business_likely'] else ''}" for r in rows[:200])
     notes = "\n".join(recall(question)) if rows else ""
+    sums = {}
+    for r in rows:
+        for key in (f"category {r['category']}", "work (maybe business)" if r["business_likely"] else "personal", "all"):
+            k = (key, r["currency"])
+            sums[k] = round(sums.get(k, 0) + (r["total"] or 0), 2)
+    facts = "\n".join(f"- {k}: {v} {c}" for (k, c), v in sorted(sums.items()))
     return chat([
-        {"role": "system", "content": "You are Receipt Elf, a cheerful personal finance elf. Answer in 1-3 short "
-                                       "spoken sentences using only the receipts given. Do the maths carefully."},
-        {"role": "user", "content": f"All receipts:\n{ledger or '(none yet)'}\n\nMost relevant:\n{notes}\n\n"
+        {"role": "system", "content": "You are Receipt Elf, a cheeky, festive personal finance elf from the North Pole. Answer in 1-3 short "
+                                       "spoken sentences using only the receipts given. Use the pre-computed totals rather than adding up yourself, "
+                                       "and when asked which receipts, name every matching one. Say amounts plainly. "
+                                       "You may add one tiny elf joke. Never invent receipts."},
+        {"role": "user", "content": f"All receipts:\n{ledger or '(none yet)'}\n\nPre-computed totals:\n{facts}\n\n"
+                                    f"Most relevant:\n{notes}\n\n"
                                     f"Question: {question}"},
     ], temperature=0.2)
+
+
+def summary(month: str = None) -> dict:
+    """Build the month's Elf Report: totals, naughty/nice list, CSV saved back to Box, and a spoken recap."""
+    rows = list_receipts()
+    month = month or time.strftime("%Y-%m")
+    mine = [r for r in rows if (r["date"] or "").startswith(month)] or rows
+    by_cat, by_cur = {}, {}
+    for r in mine:
+        key = (r["category"] or "Other", r["currency"] or "")
+        by_cat[key] = round(by_cat.get(key, 0) + (r["total"] or 0), 2)
+        by_cur[r["currency"] or ""] = round(by_cur.get(r["currency"] or "", 0) + (r["total"] or 0), 2)
+    nice = [r for r in mine if r["business_likely"]]
+    lines = ["date,merchant,category,total,currency,tax,payment,list"]
+    for r in mine:
+        tag = "nice (claimable)" if r["business_likely"] else "naughty"
+        cells = [r["date"], r["merchant"], r["category"], r["total"], r["currency"], r["tax"], r["payment"], tag]
+        lines.append(",".join('"' + str(c if c is not None else "").replace('"', "'") + '"' for c in cells))
+    csv = ("\n".join(lines) + "\n").encode()
+    name = f"Elf-Report-{month}.csv"
+    box_id, box_error = None, None
+    try:
+        box_id = box_upload(name, csv, box_reports_folder())
+    except Exception as e:
+        box_error = str(e)[:200]
+    facts = "; ".join(f"{c}: {t} {cur}" for (c, cur), t in sorted(by_cat.items(), key=lambda x: -x[1]))
+    recap = chat([
+        {"role": "system", "content": "You are Receipt Elf. In 2-3 short, festive spoken sentences, recap the month's "
+                                       "spending from the facts given. Mention the biggest category and how many receipts "
+                                       "are on the nice (claimable) list. Use only the numbers given."},
+        {"role": "user", "content": f"Month {month}. {len(mine)} receipts. Totals by currency: {by_cur}. "
+                                    f"By category: {facts}. Nice list: {len(nice)} receipts."},
+    ], temperature=0.3)
+    return {"month": month, "receipts": len(mine), "totals": by_cur,
+            "by_category": [{"category": c, "currency": cur, "total": t} for (c, cur), t in by_cat.items()],
+            "nice": len(nice), "naughty": len(mine) - len(nice), "csv_name": name,
+            "box_file_id": box_id, "box_error": box_error, "recap": recap}
 
 
 def speak(text: str) -> bytes:

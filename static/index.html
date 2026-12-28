@@ -1,41 +1,129 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Receipt Elf</title>
+<title>Receipt Elf 🧝 Your Tackiest Accountant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <style>
- body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;background:#0f1d14;color:#f4efe1}
- h1{color:#e8c547;margin-bottom:.2rem} .sub{opacity:.75;margin-top:0}
- .card{background:#173323;border:2px dashed #c0392b;border-radius:14px;padding:1rem;margin:1rem 0}
- button{background:#c0392b;color:#fff;border:0;border-radius:10px;padding:.6rem 1rem;font-size:1rem;cursor:pointer}
- input[type=text]{width:70%;padding:.6rem;border-radius:10px;border:0;font-size:1rem}
- table{width:100%;border-collapse:collapse} td,th{padding:.35rem;border-bottom:1px solid #2c4a36;text-align:left}
- .ans{font-size:1.1rem;margin-top:.6rem}
+:root{--red:#d7263d;--green:#1b998b;--dark:#0b3d2e;--gold:#ffd23f;--cream:#fff8e7}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Comic Neue','Comic Sans MS',cursive;color:#2b1b0e;min-height:100vh;
+ background-color:var(--red);
+ background-image:
+  linear-gradient(135deg,var(--green) 25%,transparent 25%),linear-gradient(225deg,var(--green) 25%,transparent 25%),
+  linear-gradient(45deg,var(--green) 25%,transparent 25%),linear-gradient(315deg,var(--green) 25%,var(--red) 25%);
+ background-size:40px 40px;background-position:20px 0,20px 0,0 0,0 0;animation:knit 8s linear infinite}
+@keyframes knit{to{background-position:60px 0,60px 0,40px 0,40px 0}}
+.lights{display:flex;justify-content:space-around;padding:6px 0;background:#111;border-bottom:4px dotted var(--gold)}
+.lights span{width:16px;height:22px;border-radius:50% 50% 45% 45%;animation:blink 1s infinite alternate}
+.lights span:nth-child(4n+1){background:#ff3b3b}.lights span:nth-child(4n+2){background:#3bff6b;animation-delay:.25s}
+.lights span:nth-child(4n+3){background:#3bb8ff;animation-delay:.5s}.lights span:nth-child(4n){background:var(--gold);animation-delay:.75s}
+@keyframes blink{from{opacity:.25;filter:none}to{opacity:1;filter:drop-shadow(0 0 8px currentColor)}}
+main{max-width:980px;margin:0 auto;padding:16px}
+header{text-align:center;color:var(--gold);text-shadow:3px 3px 0 #000,-2px -2px 0 var(--red)}
+h1{font-family:'Mountains of Christmas',cursive;font-size:clamp(2.6rem,7vw,4.8rem);margin:.2em 0 0}
+.tag{font-size:1.25rem;background:#000a;display:inline-block;padding:4px 14px;border-radius:30px;color:#fff}
+.elf{font-size:5rem;display:inline-block;animation:bounce 1.2s infinite}
+@keyframes bounce{50%{transform:translateY(-14px) rotate(-8deg)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.card{background:var(--cream);border:6px solid var(--gold);border-radius:22px;padding:16px;
+ box-shadow:0 0 0 6px var(--red),0 0 0 12px var(--green),8px 14px 0 12px #0006;position:relative}
+.card h2{margin:.1em 0 .5em;font-family:'Mountains of Christmas',cursive;color:var(--red);font-size:2rem}
+.card:before{content:'❄';position:absolute;top:-22px;right:14px;font-size:2rem;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+button{font-family:inherit;font-size:1.1rem;font-weight:700;border:3px solid #000;border-radius:999px;padding:.6rem 1.1rem;
+ background:repeating-linear-gradient(45deg,var(--red) 0 12px,#fff 12px 24px);color:#000;cursor:pointer;
+ text-shadow:0 0 4px #fff;box-shadow:3px 4px 0 #000;transition:transform .1s}
+button:active{transform:translate(2px,3px);box-shadow:1px 1px 0 #000}
+#mic{font-size:1.5rem;width:100%;padding:1rem;background:repeating-linear-gradient(45deg,var(--green) 0 14px,var(--gold) 14px 28px)}
+#mic.rec{animation:pulse .6s infinite alternate;background:var(--red);color:#fff}
+@keyframes pulse{to{transform:scale(1.04)}}
+input[type=text]{width:100%;padding:.7rem;border-radius:14px;border:3px dashed var(--green);font:inherit;font-size:1.05rem;margin:.4rem 0}
+.drop{border:4px dashed var(--red);border-radius:18px;padding:18px;text-align:center;font-size:1.1rem;background:#fff;cursor:pointer}
+.drop.over{background:#ffe5e8}
+.ans{background:#000;color:#3bff6b;font-family:monospace;padding:10px;border-radius:10px;min-height:3.2em;margin-top:.6rem;white-space:pre-wrap}
+.receipts{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto}
+.rc{background:#fff;border-left:10px solid var(--green);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;
+ background-image:radial-gradient(#0001 1px,transparent 1px);background-size:6px 6px}
+.rc.nice{border-left-color:var(--gold)}
+.rc b{font-size:1.05rem}.rc small{opacity:.7}
+.amt{font-size:1.25rem;font-weight:700;white-space:nowrap}
+.bar{height:22px;border-radius:12px;margin:4px 0;background:repeating-linear-gradient(90deg,var(--red) 0 10px,var(--green) 10px 20px);
+ color:#fff;font-size:.85rem;padding:2px 8px;text-shadow:1px 1px 0 #000;white-space:nowrap;min-width:fit-content;transition:width .8s}
+.lists{display:flex;gap:10px}.lists div{flex:1;background:#fff;border-radius:12px;padding:8px;text-align:center}
+.big{font-size:2.2rem;font-weight:700}
+.status{font-size:.95rem;margin-top:.4rem}
+footer{text-align:center;color:#fff;text-shadow:1px 1px 0 #000;padding:22px 0 40px;font-size:1rem}
+.snow{position:fixed;top:-20px;color:#fff;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 </style></head><body>
-<h1>🧝 Receipt Elf</h1>
-<p class="sub">Drop a receipt in your Box <b>Receipts</b> folder, or upload one here. Then ask me anything, out loud.</p>
-<div class="card">
- <input type="file" id="file" accept="image/*"> <button onclick="upload()">Upload to Box</button>
- <button onclick="syncNow()">Check Box now</button> <span id="st"></span>
+<div class="lights" id="lights"></div>
+<main>
+<header>
+ <div class="elf" title="Hi! I'm your Receipt Elf">🧝</div>
+ <h1>Receipt Elf</h1>
+ <div class="tag">Drop a receipt in Box 📦 → I read it, remember it, and tell you where your money went. Out loud. 🔔</div>
+</header>
+<div class="grid" style="margin-top:22px">
+ <section class="card">
+  <h2>🎁 Feed the Elf</h2>
+  <label class="drop" id="drop">📸 Drop a receipt photo here<br><small>(it goes straight into your Box "Receipts" folder)</small>
+   <input type="file" id="file" accept="image/*" hidden></label>
+  <p style="text-align:center;margin:.8em 0 .2em"><button onclick="syncNow()">🔍 Check my Box now</button></p>
+  <div class="status" id="st"></div>
+ </section>
+ <section class="card">
+  <h2>🎙️ Ask the Elf</h2>
+  <button id="mic" onclick="talk()">🎙️ Tap & talk to the Elf</button>
+  <input type="text" id="q" placeholder="…or type: How much did I spend on food this month?" onkeydown="if(event.key==='Enter')ask()">
+  <div style="text-align:right"><button onclick="ask()">🔔 Ask</button></div>
+  <div class="ans" id="ans">The Elf is listening… 🎄</div><audio id="audio"></audio>
+ </section>
+ <section class="card">
+  <h2>📜 Naughty or Nice?</h2>
+  <div class="lists"><div>😇 Nice list<br><small>looks claimable</small><div class="big" id="nice">0</div></div>
+   <div>😈 Naughty list<br><small>pure splurge</small><div class="big" id="naughty">0</div></div></div>
+  <div id="bars" style="margin-top:12px"></div>
+  <p style="text-align:center"><button onclick="report()">📯 Make my Elf Report</button></p>
+  <div class="status" id="rep"></div>
+ </section>
+ <section class="card" style="grid-column:1/-1">
+  <h2>🧾 The Elf's Ledger</h2>
+  <div class="receipts" id="rows"><i>No receipts yet. The Elf is bored. Feed the Elf.</i></div>
+ </section>
 </div>
-<div class="card">
- <input type="text" id="q" placeholder="What did I spend on food this week?"> <button onclick="ask()">Ask</button>
- <button id="mic" onclick="talk()">🎙️ Hold to talk</button>
- <div class="ans" id="ans"></div><audio id="audio"></audio>
-</div>
-<div class="card"><table><thead><tr><th>Date</th><th>Merchant</th><th>Category</th><th>Total</th></tr></thead><tbody id="rows"></tbody></table></div>
+<footer>Runs on a Fly.io Sprite 🪄 · Box · Pinecone · Deepgram · Qwen3-VL via Otari · not one API key on the box</footer>
+</main>
 <script>
 const $=id=>document.getElementById(id);
-async function load(){const r=await (await fetch('/api/receipts')).json();
- $('rows').innerHTML=r.receipts.map(x=>`<tr><td>${x.date||''}</td><td>${x.merchant||''}</td><td>${x.category||''}${x.business_likely?' 💼':''}</td><td>${x.total} ${x.currency||''}</td></tr>`).join('');
- $('st').textContent=r.status.last_error?('⚠️ '+r.status.last_error):''}
-async function syncNow(){$('st').textContent='Checking Box…';const r=await (await fetch('/api/sync',{method:'POST'})).json();$('st').textContent=r.error?('⚠️ '+r.error):`Read ${r.added.length} new receipt(s)`;load()}
-async function upload(){const f=$('file').files[0];if(!f)return;$('st').textContent='Uploading…';
- const r=await (await fetch('/api/upload',{method:'POST',headers:{'X-File-Name':f.name},body:f})).json();$('st').textContent=r.error?('⚠️ '+r.error):'Saved to Box and read';load()}
-function play(r){$('ans').textContent=r.error?('⚠️ '+r.error):(r.question?`“${r.question}” → `:'')+r.answer;if(r.audio_mp3_b64){$('audio').src='data:audio/mpeg;base64,'+r.audio_mp3_b64;$('audio').play()}}
-async function ask(){$('ans').textContent='Thinking…';play(await (await fetch('/api/ask',{method:'POST',body:JSON.stringify({question:$('q').value})})).json())}
+$('lights').innerHTML='<span></span>'.repeat(28);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function jingle(){try{const a=new AudioContext();[659,659,659,0,659,659,659,0,659,784,523,587,659].forEach((f,i)=>{if(!f)return;const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(a.destination);o.start(a.currentTime+i*.14);o.stop(a.currentTime+i*.14+.12)})}catch(e){}}
+function snow(n=40){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='snow';s.textContent=['❄','✦','🎁','⭐','🧾'][i%5];s.style.left=Math.random()*100+'vw';s.style.fontSize=(12+Math.random()*22)+'px';s.style.animationDuration=(3+Math.random()*4)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),8000)}}
+let count=-1;
+async function load(){const r=await (await fetch('api/receipts')).json();const R=r.receipts;
+ if(count>=0&&R.length>count){jingle();snow()}count=R.length;
+ $('rows').innerHTML=R.length?R.map(x=>`<div class="rc ${x.business_likely?'nice':''}"><div><b>${esc(x.merchant)}</b> ${x.business_likely?'😇':'😈'}<br><small>${esc(x.date)} · ${esc(x.category)} · ${(x.items||[]).slice(0,3).map(i=>esc(i.name)).join(', ')}</small></div><div class="amt">${esc(x.total)} ${esc(x.currency)}</div></div>`).join(''):'<i>No receipts yet. The Elf is bored. Feed the Elf.</i>';
+ $('nice').textContent=R.filter(x=>x.business_likely).length;$('naughty').textContent=R.filter(x=>!x.business_likely).length;
+ const cat={};R.forEach(x=>{const k=(x.category||'Other')+' '+(x.currency||'');cat[k]=(cat[k]||0)+x.total});
+ const mx=Math.max(1,...Object.values(cat));$('bars').innerHTML=Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar" style="width:${Math.max(30,v/mx*100)}%">${esc(k)}: ${v.toFixed(0)}</div>`).join('');
+ if(r.status.last_error)$('st').textContent='⚠️ '+r.status.last_error}
+async function syncNow(){$('st').textContent='🔍 Rummaging through your Box…';const r=await (await fetch('api/sync',{method:'POST'})).json();$('st').textContent=r.error?('⚠️ '+r.error):`🎉 Read ${r.added.length} new receipt(s)`;load()}
+async function upload(f){if(!f)return;$('st').textContent='📦 Wrapping it into Box and reading it…';
+ const r=await (await fetch('api/upload',{method:'POST',headers:{'X-File-Name':f.name},body:f})).json();
+ $('st').textContent=r.error?('⚠️ '+r.error):(r.added&&r.added[0]?`🎉 ${r.added[0].merchant}: ${r.added[0].total} ${r.added[0].currency}`:'Saved to Box');load()}
+$('file').onchange=e=>upload(e.target.files[0]);const d=$('drop');
+['dragover','dragenter'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over')}));
+d.addEventListener('drop',e=>upload(e.dataTransfer.files[0]));
+function play(r,el='ans'){$(el).textContent=r.error?('⚠️ '+r.error):(r.question?`🗣️ “${r.question}”\n🧝 `:'🧝 ')+(r.answer||r.recap);if(r.audio_mp3_b64){$('audio').src='data:audio/mpeg;base64,'+r.audio_mp3_b64;$('audio').play().catch(()=>{})}}
+async function ask(){if(!$('q').value)return;$('ans').textContent='🧝 Counting on my tiny fingers…';play(await (await fetch('api/ask',{method:'POST',body:JSON.stringify({question:$('q').value})})).json())}
+async function report(){$('rep').textContent='📯 Writing your Elf Report into Box…';const r=await (await fetch('api/summary',{method:'POST',body:'{}'})).json();
+ $('rep').textContent=r.error?('⚠️ '+r.error):(r.box_file_id?`📦 Saved ${r.csv_name} to Box › Receipts › Elf Reports`:'⚠️ '+(r.box_error||''));play(r);snow(25)}
 let rec,chunks=[];async function talk(){if(rec&&rec.state==='recording'){rec.stop();return}
- const s=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(s);chunks=[];
- rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=async()=>{$('mic').textContent='🎙️ Hold to talk';$('ans').textContent='Listening…';
-  const b=new Blob(chunks,{type:rec.mimeType});play(await (await fetch('/api/voice',{method:'POST',headers:{'Content-Type':rec.mimeType},body:b})).json())};
- rec.start();$('mic').textContent='⏹️ Stop'}
-load();setInterval(load,15000);
+ let s;try{s=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('ans').textContent='⚠️ The Elf needs your microphone.';return}
+ rec=new MediaRecorder(s);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+ rec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());$('mic').classList.remove('rec');$('mic').textContent='🎙️ Tap & talk to the Elf';$('ans').textContent='👂 The Elf heard you, thinking…';
+  const b=new Blob(chunks,{type:rec.mimeType});play(await (await fetch('api/voice',{method:'POST',headers:{'Content-Type':(rec.mimeType||'audio/webm').split(';')[0]},body:b})).json())};
+ rec.start();$('mic').classList.add('rec');$('mic').textContent='⏹️ Tap again when you’re done'}
+load();setInterval(load,10000);
 </script></body></html>
