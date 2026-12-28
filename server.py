@@ -42,6 +42,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, f.read(), "text/html; charset=utf-8")
         if self.path == "/api/receipts":
             return self._send(200, {"receipts": agent.list_receipts(), "status": status})
+        demo = os.environ.get("ELF_DEMO_VIDEO", os.path.expanduser("~/video/receipt-elf.mp4"))
+        if self.path == "/demo.mp4" and os.path.isfile(demo):   # the demo video, for whoever can open this Sprite
+            with open(demo, "rb") as f:
+                return self._send(200, f.read(), "video/mp4")
         return self._send(404, {"error": "not found"})
 
     def do_POST(self):
