@@ -1,24 +1,25 @@
-"""Makes the made-up receipts used in the demo. None of them is a real purchase."""
+"""Makes the made-up receipts used in the demo, in US dollars. None of them is a real purchase or a real shop."""
 from PIL import Image, ImageDraw, ImageFont
 R = {
- "sample-receipt-cafe.png": ["THE NORTH POLE CAFE", "26/12/2026  10:42", "Cappuccino              360.00", "Plum cake slice         180.00",
-                             "Veg sandwich            240.00", "GST 5%                   39.00", "TOTAL INR               819.00", "UPI"],
- "receipt-taxi.png": ["CITY CABS BENGALURU", "Trip 26/12/2026 09:10", "Koramangala -> Airport", "Distance 38.2 km", "Fare             1,240.00",
-                      "Toll                120.00", "TOTAL INR        1,360.00", "Paid: Card **** 4242", "Purpose: client meeting"],
- "receipt-books.png": ["PAGES & CO. BOOKSELLERS", "27/12/2026  16:05", "Designing ML Systems   2,150.00", "Rust in Action         1,890.00",
-                       "Subtotal               4,040.00", "GST 0%                     0.00", "TOTAL INR              4,040.00", "Card ****1881"],
- "receipt-grocery.png": ["FRESHMART SUPERMARKET", "28/12/2026 19:22", "Milk 2L                 130.00", "Eggs (12)               96.00",
-                         "Basmati rice 5kg        645.00", "Apples 1kg              220.00", "Christmas cookies       350.00", "TOTAL INR             1,441.00", "UPI"],
- "receipt-pharmacy.png": ["WELLNESS PHARMACY", "28/12/2026 11:47", "Vitamin D3               410.00", "Hand sanitiser           120.00",
-                          "Bandages                  85.00", "TOTAL INR                615.00", "Cash"],
- "receipt-coworking.png": ["HIVE COWORKING", "Invoice 2026-1288  29/12/2026", "Day pass x3            2,700.00", "Meeting room 2h        1,200.00",
-                           "CGST 9%                  351.00", "SGST 9%                  351.00", "TOTAL INR              4,602.00", "Billed to: Yabloko Labs"],
- "receipt-train.png": ["SOUTH RAIL EXPRESS", "e-Ticket  PNR 4821 09735", "29/12/2026  Bengaluru -> Mysuru", "Train 16022  Chair car  Seat C2/41",
-                       "Base fare               465.00", "Reservation fee          40.00", "GST 5%                   25.25", "TOTAL INR               530.25",
-                       "Booked for: client workshop"],
+ "sample-receipt-cafe.png": ["THE NORTH POLE CAFE", "12/26/2026  10:42 AM", "Cappuccino                $5.50", "Plum cake slice           $3.75",
+                             "Veg sandwich              $8.95", "Sales tax 8.875%          $1.62", "TOTAL                    $19.82", "Visa **** 4242"],
+ "receipt-taxi.png": ["CITY CABS SAN FRANCISCO", "Trip 12/26/2026 09:10 AM", "Mission St -> SFO Terminal 2", "Distance 14.1 mi", "Fare                     $48.60",
+                      "Airport fee               $5.50", "Tip                       $9.00", "TOTAL                    $63.10", "Purpose: client meeting"],
+ "receipt-books.png": ["PAGES & CO. BOOKSELLERS", "12/27/2026  04:05 PM", "Designing ML Systems     $54.99", "Rust in Action           $49.99",
+                       "Subtotal                $104.98", "Sales tax 8.875%          $9.32", "TOTAL                   $114.30", "Amex ****1881"],
+ "receipt-grocery.png": ["FRESHMART GROCERY", "12/28/2026 07:22 PM", "Milk 1 gal                $4.29", "Eggs (12)                 $3.99",
+                         "Basmati rice 10 lb       $14.49", "Apples 3 lb               $5.97", "Christmas cookies         $6.50", "TOTAL                    $35.24", "Debit **** 0071"],
+ "receipt-pharmacy.png": ["WELLNESS PHARMACY", "12/28/2026 11:47 AM", "Vitamin D3               $12.99", "Hand sanitizer            $3.49",
+                          "Bandages                  $4.79", "Sales tax                 $1.13", "TOTAL                    $22.40", "Cash"],
+ "receipt-coworking.png": ["HIVE COWORKING", "Invoice 2026-1288  12/29/2026", "Day pass x3              $135.00", "Meeting room 2h           $90.00",
+                           "Event space, half day  $1,150.00", "Sales tax 8.875%        $122.03", "TOTAL                 $1,497.03", "Billed to: Yabloko Labs"],
+ "receipt-train.png": ["COASTLINE RAIL", "e-Ticket  4821 09735", "12/29/2026  San Francisco -> San Jose", "Train 416  Business  Seat 2C",
+                       "Fare                     $28.00", "Booking fee               $2.00", "TOTAL                    $30.00", "Booked for: client workshop"],
+ "receipt-hotel.png": ["HARBORVIEW INN SAN JOSE", "Folio 77821   12/29/2026 - 12/30/2026", "Room, 1 night           $189.00", "Occupancy tax 14%        $26.46",
+                       "Breakfast                $18.00", "TOTAL                   $233.46", "Mastercard ****5520", "Guest: client workshop"],
 }
 f = ImageFont.load_default()
 for name, lines in R.items():
-    img = Image.new("RGB", (540, 50 + 30 * len(lines)), "#fffdf6"); d = ImageDraw.Draw(img)
+    img = Image.new("RGB", (560, 50 + 30 * len(lines)), "#fffdf6"); d = ImageDraw.Draw(img)
     for i, line in enumerate(lines): d.text((22, 22 + 30 * i), line, fill="black", font=f)
     img.save(name)

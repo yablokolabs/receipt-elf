@@ -7,52 +7,50 @@
 :root{--red:#d7263d;--green:#1b998b;--dark:#0b3d2e;--gold:#ffd23f;--cream:#fff8e7}
 *{box-sizing:border-box}
 body{margin:0;font-family:'Comic Neue','Comic Sans MS',cursive;color:#2b1b0e;min-height:100vh;
- background-color:var(--red);
+ background-color:var(--dark);
  background-image:
-  linear-gradient(135deg,var(--green) 25%,transparent 25%),linear-gradient(225deg,var(--green) 25%,transparent 25%),
-  linear-gradient(45deg,var(--green) 25%,transparent 25%),linear-gradient(315deg,var(--green) 25%,var(--red) 25%);
- background-size:40px 40px;background-position:20px 0,20px 0,0 0,0 0;animation:knit 8s linear infinite}
-@keyframes knit{to{background-position:60px 0,60px 0,40px 0,40px 0}}
-.lights{display:flex;justify-content:space-around;padding:6px 0;background:#111;border-bottom:4px dotted var(--gold)}
+  linear-gradient(135deg,#ffffff08 25%,transparent 25%),linear-gradient(225deg,#ffffff08 25%,transparent 25%),
+  linear-gradient(45deg,#ffffff08 25%,transparent 25%),linear-gradient(315deg,#ffffff08 25%,transparent 25%),
+  radial-gradient(ellipse at top,#1b5e45,var(--dark) 70%);
+ background-size:40px 40px,40px 40px,40px 40px,40px 40px,100% 100%;background-position:20px 0,20px 0,0 0,0 0,0 0;background-attachment:fixed}
+.lights{display:flex;justify-content:space-around;padding:6px 0;background:#0a2a20}
 .lights span{width:16px;height:22px;border-radius:50% 50% 45% 45%;animation:blink 1s infinite alternate}
 .lights span:nth-child(4n+1){background:#ff3b3b}.lights span:nth-child(4n+2){background:#3bff6b;animation-delay:.25s}
 .lights span:nth-child(4n+3){background:#3bb8ff;animation-delay:.5s}.lights span:nth-child(4n){background:var(--gold);animation-delay:.75s}
 @keyframes blink{from{opacity:.25;filter:none}to{opacity:1;filter:drop-shadow(0 0 8px currentColor)}}
 main{max-width:980px;margin:0 auto;padding:16px}
-header{text-align:center;color:var(--gold);text-shadow:3px 3px 0 #000,-2px -2px 0 var(--red)}
+header{text-align:center;color:var(--gold);text-shadow:2px 2px 0 #0008}
 h1{font-family:'Mountains of Christmas',cursive;font-size:clamp(2.6rem,7vw,4.8rem);margin:.2em 0 0}
-.tag{font-size:1.25rem;background:#000a;display:inline-block;padding:4px 14px;border-radius:30px;color:#fff}
+.tag{font-size:1.2rem;display:inline-block;padding:4px 14px;color:#f3efe2}
 .elf{font-size:5rem;display:inline-block;animation:bounce 1.2s infinite}
 @keyframes bounce{50%{transform:translateY(-14px) rotate(-8deg)}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
-.card{background:var(--cream);border:6px solid var(--gold);border-radius:22px;padding:16px;
- box-shadow:0 0 0 6px var(--red),0 0 0 12px var(--green),8px 14px 0 12px #0006;position:relative}
+.card{background:var(--cream);border:3px solid var(--gold);border-radius:18px;padding:16px;
+ box-shadow:0 10px 24px #0005;position:relative}
 .card h2{margin:.1em 0 .5em;font-family:'Mountains of Christmas',cursive;color:var(--red);font-size:2rem}
 .card:before{content:'❄';position:absolute;top:-22px;right:14px;font-size:2rem;animation:spin 6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-button{font-family:inherit;font-size:1.1rem;font-weight:700;border:3px solid #000;border-radius:999px;padding:.6rem 1.1rem;
- background:repeating-linear-gradient(45deg,var(--red) 0 12px,#fff 12px 24px);color:#000;cursor:pointer;
- text-shadow:0 0 4px #fff;box-shadow:3px 4px 0 #000;transition:transform .1s}
-button:active{transform:translate(2px,3px);box-shadow:1px 1px 0 #000}
-#mic{font-size:1.5rem;width:100%;padding:1rem;background:repeating-linear-gradient(45deg,var(--green) 0 14px,var(--gold) 14px 28px)}
+button{font-family:inherit;font-size:1.1rem;font-weight:700;border:0;border-radius:999px;padding:.6rem 1.2rem;
+ background:var(--red);color:#fff;cursor:pointer;box-shadow:0 3px 0 #8f1626;transition:transform .1s}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #8f1626}
+#mic{font-size:1.4rem;width:100%;padding:1rem;background:var(--green);box-shadow:0 3px 0 #0f6158}
 #mic.rec{animation:pulse .6s infinite alternate;background:var(--red);color:#fff}
 @keyframes pulse{to{transform:scale(1.04)}}
-input[type=text]{width:100%;padding:.7rem;border-radius:14px;border:3px dashed var(--green);font:inherit;font-size:1.05rem;margin:.4rem 0}
-.drop{border:4px dashed var(--red);border-radius:18px;padding:18px;text-align:center;font-size:1.1rem;background:#fff;cursor:pointer}
+input[type=text]{width:100%;padding:.7rem;border-radius:12px;border:2px solid #d9cfb4;font:inherit;font-size:1.05rem;margin:.4rem 0;background:#fff}
+.drop{border:3px dashed #d9a3aa;border-radius:16px;padding:18px;text-align:center;font-size:1.1rem;background:#fff;cursor:pointer}
 .drop.over{background:#ffe5e8}
-.ans{background:#000;color:#3bff6b;font-family:monospace;padding:10px;border-radius:10px;min-height:3.2em;margin-top:.6rem;white-space:pre-wrap}
+.ans{background:#fff;color:#1d2a24;border-left:5px solid var(--green);padding:10px 12px;border-radius:10px;min-height:3.2em;margin-top:.6rem;white-space:pre-wrap;font-size:1.05rem}
 .receipts{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto}
-.rc{background:#fff;border-left:10px solid var(--green);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;
- background-image:radial-gradient(#0001 1px,transparent 1px);background-size:6px 6px}
+.rc{background:#fff;border-left:6px solid var(--green);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;gap:8px}
 .rc.nice{border-left-color:var(--gold)}
 .rc b{font-size:1.05rem}.rc small{opacity:.7}
 .amt{font-size:1.25rem;font-weight:700;white-space:nowrap}
-.bar{height:22px;border-radius:12px;margin:4px 0;background:repeating-linear-gradient(90deg,var(--red) 0 10px,var(--green) 10px 20px);
- color:#fff;font-size:.85rem;padding:2px 8px;text-shadow:1px 1px 0 #000;white-space:nowrap;min-width:fit-content;transition:width .8s}
+.bar{height:24px;border-radius:12px;margin:4px 0;background:var(--green);
+ color:#fff;font-size:.9rem;padding:3px 10px;white-space:nowrap;min-width:fit-content;transition:width .8s}
 .lists{display:flex;gap:10px}.lists div{flex:1;background:#fff;border-radius:12px;padding:8px;text-align:center}
 .big{font-size:2.2rem;font-weight:700}
 .status{font-size:.95rem;margin-top:.4rem}
-footer{text-align:center;color:#fff;text-shadow:1px 1px 0 #000;padding:22px 0 40px;font-size:1rem}
+footer{text-align:center;color:#d8e6dd;padding:22px 0 40px;font-size:1rem}
 .snow{position:fixed;top:-20px;color:#fff;pointer-events:none;animation:fall linear forwards;z-index:9}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 </style></head><body>

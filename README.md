@@ -18,9 +18,9 @@ Pinecone, answers questions out loud with Deepgram, and writes a monthly report 
   the Sprite checks the folder every minute and reads anything new.
 - **It reads every line.** An open-weight vision model, Qwen3-VL, turns the image into the shop, date, items, tax,
   category, payment method and whether it looks like a work expense. Amounts are copied as printed and parsed by the
-  Elf, so `4,040.00` is never read as four rupees.
+  Elf, so `$1,497.03` is never read as a dollar and a half. Amounts are in US dollars unless a receipt prints another currency.
 - **It remembers.** Each receipt is kept in SQLite and in a Pinecone index with integrated embeddings, so "what did I
-  spend on the train to Mysuru?" finds it by meaning.
+  spend on the train to San Jose?" finds it by meaning.
 - **Ask out loud.** Tap the microphone. Deepgram turns your question into text, the Elf answers from its ledger and its
   memory, and Deepgram speaks the answer. Totals are worked out by the Elf from the ledger, not by the model.
 - **The Elf Report.** One tap writes `Elf-Report-YYYY-MM.csv` into `Box › Receipts › Elf Reports` (a new version if it

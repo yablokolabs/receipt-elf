@@ -21,7 +21,7 @@ IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif")
 
 EXTRACT_PROMPT = (
     "You read shop receipts. Extract this receipt as JSON with keys: "
-    "merchant (string), date (YYYY-MM-DD or null), total (string), currency (ISO code), "
+    "merchant (string), date (YYYY-MM-DD or null), total (string), currency (ISO code; USD when none is printed), "
     "category (one of Food, Travel, Groceries, Shopping, Health, Utilities, Office, Entertainment, Other), "
     "items (list of {name, amount}), tax (string or \"0\"), payment (string or null), "
     "business_likely (true if it looks like a work expense). "
